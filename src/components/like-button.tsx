@@ -5,9 +5,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useUser, useFirestore } from '@/firebase';
 import {
   collection,
-  query,
-  where,
-  getDocs,
+  getDoc,
   doc,
   writeBatch,
   increment,
@@ -33,10 +31,9 @@ export function LikeButton({ postId, likeCount: initialLikeCount }: LikeButtonPr
     if (!user || !firestore) return;
 
     const checkIfLiked = async () => {
-      const likesRef = collection(firestore, `communityPosts/${postId}/likes`);
-      const q = query(likesRef, where('userId', '==', user.uid));
-      const snapshot = await getDocs(q);
-      setIsLiked(!snapshot.empty);
+      const likeRef = doc(firestore, `communityPosts/${postId}/likes`, user.uid);
+      const snapshot = await getDoc(likeRef);
+      setIsLiked(snapshot.exists());
     };
 
     checkIfLiked();
@@ -50,17 +47,14 @@ export function LikeButton({ postId, likeCount: initialLikeCount }: LikeButtonPr
     if (!user || !firestore || isToggling) return;
 
     setIsToggling(true);
-    const likesRef = collection(firestore, `communityPosts/${postId}/likes`);
-    const q = query(likesRef, where('userId', '==', user.uid));
 
     try {
-      const snapshot = await getDocs(q);
       const postRef = doc(firestore, 'communityPosts', postId);
+      const likeRef = doc(firestore, `communityPosts/${postId}/likes`, user.uid);
       const batch = writeBatch(firestore);
 
-      if (snapshot.empty) {
-        const newLikeRef = doc(collection(firestore, `communityPosts/${postId}/likes`));
-        batch.set(newLikeRef, {
+      if (!isLiked) {
+        batch.set(likeRef, {
           userId: user.uid,
           createdAt: serverTimestamp(),
         });
@@ -68,7 +62,7 @@ export function LikeButton({ postId, likeCount: initialLikeCount }: LikeButtonPr
         setIsLiked(true);
         setLikeCount(prev => prev + 1);
       } else {
-        batch.delete(snapshot.docs[0].ref);
+        batch.delete(likeRef);
         batch.update(postRef, { likeCount: increment(-1) });
         setIsLiked(false);
         setLikeCount(prev => Math.max(0, prev - 1));
