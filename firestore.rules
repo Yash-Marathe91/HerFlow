@@ -37,7 +37,7 @@ service cloud.firestore {
     match /communityPosts/{postId} {
       allow read: if true;
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
-      allow update: if isAuthor() || isSignedIn();
+      allow update: if isAuthor() || (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount']));
       allow delete: if isAuthor();
 
       // --- COMMENTS SUBCOLLECTION ---
