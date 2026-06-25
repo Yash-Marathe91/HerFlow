@@ -36,7 +36,7 @@ export function usePwaInstall() {
 
   const promptInstall = async () => {
     if (!installPromptEvent) {
-      console.log('Installation prompt not available');
+
       return;
     }
 
@@ -47,7 +47,7 @@ export function usePwaInstall() {
     const { outcome } = await installPromptEvent.userChoice;
     
     // Optionally, send analytics event with the outcome
-    console.log(`User response to the install prompt: ${outcome}`);
+
     
     // We've used the prompt, and it can't be used again, so clear it
     setInstallPromptEvent(null);
