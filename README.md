@@ -147,7 +147,7 @@ firestore.rules         # Firestore security rules
    ```bash
    npm run dev
    ```
-   - Default local URL: http://localhost:3000 (or change PORT env var if your setup uses a different port)
+   - Default local URL: http://localhost:9002 (or change PORT env var if your setup uses a different port)
 
 5. Emulators (recommended for testing rules)
    ```bash
